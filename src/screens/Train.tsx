@@ -219,10 +219,12 @@ function TrainHome({ nav, data, goal, open, reload }: {
               )}
               <div className="cta">
                 <button className="btn btn-primary btn-big" onClick={() => begin(next)} disabled={!st.items.length}>
-                  <Play size={18} fill="currentColor" strokeWidth={0} /> {st.items.length ? 'Start workout' : 'Add exercises first'}
+                  <Play size={18} fill="currentColor" strokeWidth={0} /> {!st.items.length ? 'Add exercises first' : nav.draft?.routine_id === next.id && !nav.draft.finished_at ? `Resume ${next.name}` : 'Start workout'}
                 </button>
                 {up && up.week.length > 0 && (
                   <button className="btn-text skip-btn" onClick={() => {
+                    // A started (but unfinished) workout of this routine goes too, or it would keep coming back as "Resume".
+                    if (nav.draft && nav.draft.routine_id === next.id && !nav.draft.finished_at && !nav.dropDraft(`skip ${next.name}`)) return
                     addSkip(nav.owner, next.id); setSkipsVersion(v => v + 1); nav.notify(`Skipped ${next.name}`)
                   }}><SkipForward size={16} strokeWidth={2.4} />Skip {next.name}</button>
                 )}

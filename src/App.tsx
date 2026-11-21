@@ -80,6 +80,8 @@ export interface Nav {
   /** Start a workout (replaces nothing if one is already running). */
   startWorkout: (d: Draft) => void
   openWorkout: () => void
+  /** Throws away the workout in progress (after asking, if sets are logged). Returns false if kept. */
+  dropDraft: (why: string) => boolean
   /** Open the calorie planner (body stats → maintenance → plan). */
   openPlanner: () => void
   /** Bumps when goals change, so screens showing them reload. */
@@ -128,14 +130,29 @@ function Shell({ api, owner }: { api: Api; owner: string }) {
     scrollToTop()
   }, [])
 
+  function dropDraft(why: string): boolean {
+    if (!draft) return true
+    const logged = draft.exercises.reduce((n, e) => n + e.sets.filter(x => x.done).length, 0)
+    if (logged > 0 && !confirm(`${draft.name} is in progress with ${logged} set${logged === 1 ? '' : 's'} logged. Discard it and ${why}?`)) return false
+    setDraft(null)
+    return true
+  }
+
   const nav: Nav = {
     api, notify, go, draft,
     startWorkout: d => {
-      if (draft) { notify('Finish or discard your current workout first'); setWorkoutOpen(true); return }
+      if (draft) {
+        // Same routine: carry on with it.
+        if (draft.routine_id === d.routine_id && !draft.finished_at) { setWorkoutOpen(true); scrollToTop(); return }
+        // A finished workout that isn't saved yet: never throw that away silently.
+        if (draft.finished_at) { notify(`Save or discard ${draft.name} first`); setWorkoutOpen(true); return }
+        if (!dropDraft(`start ${d.name}`)) return
+      }
       setDraft(d)
       setWorkoutOpen(true)
       scrollToTop()
     },
+    dropDraft: why => dropDraft(why),
     openWorkout: () => { setWorkoutOpen(true); scrollToTop() },
     openPlanner: () => { setPlanning(true); scrollToTop() },
     goalsVersion,
