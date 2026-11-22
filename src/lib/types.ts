@@ -228,7 +228,12 @@ export interface Api {
 
   /** AI estimate of the foods in a meal photo (via the food-photo Edge Function). */
   estimatePhoto(jpegBase64: string, hint: string): Promise<PhotoEstimate>
+
+  /** The AI coach's answer to the last user message, given a summary of the user's data. */
+  askCoach(messages: CoachMessage[], context: string): Promise<string>
 }
+
+export interface CoachMessage { role: 'user' | 'model'; text: string }
 
 export interface PhotoItem extends Nutrients { name: string; grams: number; kcal: number; protein: number; carbs: number; fat: number }
 export interface PhotoEstimate { items: PhotoItem[]; note: string }

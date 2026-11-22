@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { CalendarCheck, ChevronLeft, LogOut, MapPin, Scale, Smartphone, Target, Trash2 } from 'lucide-react'
+import { CalendarCheck, ChevronLeft, LogOut, MapPin, Scale, Smartphone, Sparkles, Target, Trash2 } from 'lucide-react'
 import { LargeTitle, Row, Section } from '../components/ui'
 import { scrollToTop } from '../lib/scroll'
 import type { Nav } from '../App'
@@ -8,11 +8,12 @@ import { useLoad } from '../lib/hooks'
 import { fmtDateTime } from '../lib/stats'
 import { Clubs } from './Clubs'
 import { Shortcuts } from './Shortcuts'
+import { Coach } from './Coach'
 import { supabase } from '../lib/supabaseApi'
 import { WeightScreen } from './Weight'
 import { GoalsSheet } from './Food'
 
-type Sub = 'clubs' | 'visits' | 'weight' | 'shortcuts' | null
+type Sub = 'clubs' | 'visits' | 'weight' | 'shortcuts' | 'coach' | null
 
 /** Lets another tab open a More sub-screen, e.g. Today → Centres. Read once on the next mount. */
 let startSub: Sub = null
@@ -49,6 +50,7 @@ export function More({ nav }: { nav: Nav }) {
         {sub === 'visits' && <VisitHistory nav={nav} />}
         {sub === 'weight' && <WeightScreen api={nav.api} notify={nav.notify} />}
         {sub === 'shortcuts' && <Shortcuts api={nav.api} notify={nav.notify} />}
+        {sub === 'coach' && <Coach nav={nav} />}
       </div>
     )
   }
@@ -56,6 +58,9 @@ export function More({ nav }: { nav: Nav }) {
   return (
     <div className="screen">
       <LargeTitle title="More" />
+      <Section>
+        <Row icon={<Sparkles size={18} strokeWidth={2} />} iconTone="up" title="Coach" sub="Ask about your training, progress and food" onClick={() => open('coach')} chevron />
+      </Section>
       <Section title="Gym">
         <Row icon={<MapPin size={18} strokeWidth={2} />} title="EVO centres" sub="Nearest first, with how busy they are" onClick={() => open('clubs')} chevron />
         <Row icon={<CalendarCheck size={18} strokeWidth={2} />} title="Visit history" sub="Your check-ins" onClick={() => open('visits')} chevron />

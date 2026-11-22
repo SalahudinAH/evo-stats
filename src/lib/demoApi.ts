@@ -246,6 +246,13 @@ export function createDemoApi(): Api {
     async rotateShortcutKey() { shortcutKey = crypto.randomUUID(); return shortcutKey },
 
     async signOut() { window.location.search = '' },
+    async askCoach(messages) {
+      await new Promise(r => setTimeout(r, 900))
+      const q = messages[messages.length - 1]?.text.toLowerCase() ?? ''
+      if (/eat|food|spise|mat|protein/.test(q)) return "You're at **1,190 kcal** and **82 g protein** so far, so about 1,410 kcal and 78 g protein are left.\n- Dinner: chicken, rice and veg (≈650 kcal, 50 g protein)\n- Evening: skyr or cottage cheese (≈200 kcal, 25 g protein)\nThat lands you close to both targets."
+      if (/bench|stall|stuck|benk/.test(q)) return "Your bench has been **80 kg × 8 · 7 · 6** for the last two sessions, so it's stalled.\n- Next time: drop to **72.5 kg** and aim for 3 × 8\n- Add 2.5 kg each time all sets hit 8\n- Check sleep and protein too: you've averaged 128 g, a bit under your 160 g target."
+      return "Good week: **4 workouts** and every main lift moved up, except bench.\n- Legs got 8 sets a week against a target of 10. Add a set of leg press and leg curl.\n- Protein averages 128 g against 160 g, so add a shake or skyr on training days.\nAsk me about any lift, or what to eat for the rest of today."
+    },
     async estimatePhoto(_image, hint) {
       await new Promise(r => setTimeout(r, 1200))
       const items = [

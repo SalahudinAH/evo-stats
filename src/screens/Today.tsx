@@ -6,7 +6,7 @@ import { buildDraft } from '../lib/draft'
 import { findPRs, planNext, previousWorkout, volume, workingSets } from '../lib/training'
 import { loadSkips } from '../lib/skips'
 import { useBudget } from '../lib/burn'
-import { Check, ChevronRight, Dumbbell, Flame, MapPin, Play, Star, Users } from 'lucide-react'
+import { Check, ChevronRight, Dumbbell, Flame, MapPin, Play, Star, Users, Sparkles } from 'lucide-react'
 import { CENTRES, googleMapsUrl, openStatus } from '../lib/evoCentres'
 import { distanceMeters, hourlyPattern } from '../lib/stats'
 import { openMoreSub } from './More'
@@ -88,7 +88,10 @@ export function Today({ nav }: { nav: Nav }) {
   return (
     <div className="screen">
       <LargeTitle title="Today" sub={new Date(now).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}
-        actions={streak > 0 ? <span className="nav-pill"><Flame size={18} strokeWidth={2} aria-hidden="true" />{streak} week{streak === 1 ? '' : 's'}</span> : null} />
+        actions={<>
+          {streak > 0 && <span className="nav-pill"><Flame size={18} strokeWidth={2} aria-hidden="true" />{streak} week{streak === 1 ? '' : 's'}</span>}
+          <button className="nav-pill coach-pill" onClick={() => { openMoreSub('coach'); nav.go('more') }}><Sparkles size={17} strokeWidth={2} aria-hidden="true" />Coach</button>
+        </>} />
 
       {(visits.error || t.error) && <p className="error">{visits.error ?? t.error}</p>}
 

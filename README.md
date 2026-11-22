@@ -40,6 +40,10 @@ A personal gym companion for the iPhone: gym visits, workouts, food and body wei
 - Lifts that have stalled and muscles that need more work
 - Strength, body weight and gym visits over time
 
+**Coach**
+- Ask an AI coach about your training, progress or food. It sees a summary of your own workouts, lifts, goals, weight, steps and what you've eaten today, and answers in Norwegian or English
+- Open it from Today or More. The chat is kept on your phone
+
 **More**
 - All 92 EVO centres in Norway, nearest first, with live and hourly busyness
 - Visit history, weight log and goals
@@ -58,7 +62,7 @@ Swipe left and right to move between tabs. New versions install by themselves th
 
 - **App:** React, TypeScript and Vite, added to the iPhone home screen and hosted on GitHub Pages
 - **Data and sign-in:** Supabase (Postgres with row-level security, so you only ever see your own data)
-- **Server functions:** live centre busyness and the food photo estimates run as Supabase Edge Functions, so no keys are in the app
+- **Server functions:** live centre busyness, food photo estimates and the coach run as Supabase Edge Functions, so no keys are in the app
 - **iPhone Shortcuts:** log visits, weight and steps with a personal key you can replace at any time
 
 ## Try it
@@ -79,6 +83,6 @@ Personal project. Not affiliated with or endorsed by EVO Fitness.
 - EVO centre list and coordinates: [evofitness.no](https://evofitness.no/sentre/)
 - Exercise names and photos: [free-exercise-db](https://github.com/yuhonas/free-exercise-db) by yuhonas, public domain (The Unlicense)
 - Live centre numbers: [EVO Visits](https://visits.evofitness.no/)
-- Food photo estimates: Google Gemini
+- Food photo estimates and the coach: Google Gemini
 - Food data: [Open Food Facts](https://world.openfoodfacts.org), under the Open Database License
 - Body map: [react-muscle-highlighter](https://github.com/soroojshehryar/react-muscle-highlighter), MIT

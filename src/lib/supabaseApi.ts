@@ -315,6 +315,18 @@ export function createSupabaseApi(): Api {
       }
       return data as PhotoEstimate
     },
+    async askCoach(messages, context) {
+      const { data, error } = await db.functions.invoke('coach', { body: { messages, context } })
+      if (error) {
+        const res = (error as { context?: Response }).context
+        let message = ''
+        try { message = (await res?.json())?.message ?? '' } catch { /* not JSON */ }
+        if (error.name === 'FunctionsFetchError') throw new Error('No connection. Try again.')
+        if (res?.status === 404) throw new Error('The coach is not available right now.')
+        throw new Error(message || 'The coach could not answer. Try again.')
+      }
+      return String((data as { text?: string })?.text ?? '')
+    },
     async deleteAccount() {
       check(await db.rpc('delete_my_account'))
       // The login no longer exists on the server; just forget it here.
