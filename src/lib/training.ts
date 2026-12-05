@@ -173,6 +173,12 @@ export interface NextUp {
 /** A planned workout you chose to skip ("Skip" on Up next). */
 export interface Skip { routine_id: string; at: string }
 
+/**
+ * You trained another routine than the plan said ("Push" when it said "Legs"). The two swap places
+ * for the rest of that week: Push takes Legs' slot, and Legs moves to where the next Push was.
+ */
+export interface Swap { routine_id: string; planned_id: string; index: number; at: string }
+
 /** Monday 00:00 of the current week, local time. */
 export function startOfWeek(d = new Date()): Date {
   const x = new Date(d.getFullYear(), d.getMonth(), d.getDate())
@@ -187,19 +193,31 @@ export function startOfWeek(d = new Date()): Date {
  * Within the week the longest run of what you did that fits the rotation wins, so the second
  * Push of the week is told apart from the first.
  */
-export function planNext(routines: Routine[], workouts: Workout[], schedule: (string | null)[] | null, skips: Skip[] = []): NextUp | null {
+export function planNext(
+  routines: Routine[], workouts: Workout[], schedule: (string | null)[] | null, skips: Skip[] = [], swaps: Swap[] = [],
+): NextUp | null {
   const byId = new Map(routines.map(r => [r.id, r]))
-  const seq = (schedule ?? []).filter(x => x === null || byId.has(x))
+  const plan = (schedule ?? []).filter(x => x === null || byId.has(x))
   const sameDay = (a: Date, b: Date) => a.toDateString() === b.toDateString()
   const today = new Date()
-  if (!seq.some(x => x)) {
+  if (!plan.some(x => x)) {
     const r = nextRoutine(routines, workouts)
     if (!r) return null
     const last = workouts[workouts.length - 1]
     return { routine: r, restDays: 0, restToday: false, doneToday: !!last && sameDay(new Date(last.started_at), today), week: [], index: -1, skipped: null }
   }
   const weekStart = startOfWeek(today).getTime()
-  const done = workouts.filter(w => w.routine_id && seq.includes(w.routine_id))
+  const done = workouts.filter(w => w.routine_id && plan.includes(w.routine_id))
+  // This week's swaps, applied in order, but only once the swapped-in workout was actually done.
+  const seq = [...plan]
+  for (const s of [...swaps].filter(s => new Date(s.at).getTime() >= weekStart).sort((a, b) => a.at.localeCompare(b.at))) {
+    const at = new Date(s.at).getTime()
+    const did = done.some(w => w.routine_id === s.routine_id && new Date(w.started_at).getTime() >= at - 60_000)
+    if (!did || s.index < 0 || s.index >= seq.length || seq[s.index] !== s.planned_id) continue
+    const later = seq.findIndex((id, i) => i > s.index && id === s.routine_id)
+    if (later >= 0) seq[later] = s.planned_id
+    seq[s.index] = s.routine_id
+  }
   const events = [
     ...done.map(w => ({ id: w.routine_id as string, at: new Date(w.started_at).getTime(), skip: false })),
     ...skips.filter(s => seq.includes(s.routine_id)).map(s => ({ id: s.routine_id, at: new Date(s.at).getTime(), skip: true })),

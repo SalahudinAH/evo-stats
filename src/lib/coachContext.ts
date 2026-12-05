@@ -2,7 +2,7 @@ import type { Api, Goals } from './types'
 import { MEALS } from './types'
 import { planLabel } from './nutrition'
 import { burned } from './burn'
-import { loadSkips } from './skips'
+import { loadSkips, loadSwaps } from './skips'
 import {
   bestE1rm, insights, isStalled, MUSCLE_LABEL, planNext, sessionsByExercise, setsText, suggest, weeklySetsByMuscle, workingSets,
 } from './training'
@@ -64,7 +64,7 @@ export async function buildCoachContext(api: Api, owner: string): Promise<string
         .map(i => `${exName.get(i.exercise_id) ?? '?'} ${i.target_sets}×${i.rep_min}${i.rep_max !== i.rep_min ? `–${i.rep_max}` : ''}`)
       out.push(`- ${r.name}: ${list.join('; ') || 'no exercises'}`)
     }
-    const next = planNext(routines, workouts, schedule, loadSkips(owner))
+    const next = planNext(routines, workouts, schedule, loadSkips(owner), loadSwaps(owner))
     if (next) out.push(`Up next: ${next.restToday ? 'rest day today' : next.doneToday ? 'already trained today' : next.routine?.name ?? '—'}${next.skipped ? ` (just skipped ${next.skipped.name})` : ''}.`)
   } else out.push('\nPLAN: no routines yet.')
 

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { scrollToTop } from '../lib/scroll'
 import type { Nav } from '../App'
 import type { Api, Exercise, Muscle, Routine, RoutineItem, Workout } from '../lib/types'
@@ -8,9 +8,9 @@ import { e1rm, startOfWeek } from '../lib/stats'
 import {
   bestE1rm, fmtKg, insights, MUSCLE_LABEL, planNext, setsText, suggest, volume, workingSets,
 } from '../lib/training'
-import { addSkip, loadSkips, undoSkip } from '../lib/skips'
+import { addSkip, addSwap, loadSkips, loadSwaps, undoSkip } from '../lib/skips'
 import { LineChart } from '../components/Charts'
-import { Calendar, Check, ChevronLeft, Clock, Dumbbell, History, ListChecks, Moon, Play, SkipForward, Plus, Target, TrendingUp, TriangleAlert } from 'lucide-react'
+import { Calendar, Check, ChevronLeft, Clock, Dumbbell, History, ListChecks, Moon, Play, SkipForward, Plus, Shuffle, Target, TrendingUp, TriangleAlert } from 'lucide-react'
 import {
   ExercisePicker, ExerciseThumb, fmtClock, fmtDay, fmtDuration, IconDots, IconDown, IconPlay, IconUp, LargeTitle, MuscleSelect, Row, Section, Sheet,
 } from '../components/ui'
@@ -114,8 +114,14 @@ function TrainHome({ nav, data, goal, open, reload }: {
   const thisWeek = data.workouts.filter(w => new Date(w.started_at) >= weekStart)
   const [skipsVersion, setSkipsVersion] = useState(0)
   const skips = useMemo(() => loadSkips(nav.owner), [nav.owner, skipsVersion])
-  const up = planNext(data.routines, data.workouts, data.schedule, skips)
-  const next = up?.routine ?? null
+  const swaps = useMemo(() => loadSwaps(nav.owner), [nav.owner, skipsVersion])
+  const up = planNext(data.routines, data.workouts, data.schedule, skips, swaps)
+  const planned = up?.routine ?? null
+  // You can train something else than the plan says; the card then shows that routine.
+  const [pickedId, setPickedId] = useState<string | null>(null)
+  useEffect(() => { setPickedId(null) }, [planned?.id])
+  const next = (pickedId ? data.routines.find(r => r.id === pickedId) : null) ?? planned
+  const offPlan = !!planned && !!next && next.id !== planned.id
   const tips = useMemo(() => insights(data.sets, data.exercises), [data])
 
   const days = Array.from({ length: 7 }, (_, i) => {
@@ -187,9 +193,22 @@ function TrainHome({ nav, data, goal, open, reload }: {
           <>
             <div className="section-title"><h2>{up?.restToday ? 'Rest day today' : up?.doneToday ? 'Next time' : 'Up next'}</h2><button onClick={() => open({ kind: 'routine', id: next.id })}>View</button></div>
             <section className="hero-v2" aria-label={`Up next: ${next.name}`}>
-              {up?.restToday && <p className="rest-note"><Moon size={15} strokeWidth={2.2} />Your plan has a rest day today. {next.name} is next, or train anyway if you feel fresh.</p>}
-              {up?.doneToday && <p className="rest-note"><Check size={15} strokeWidth={2.6} />You've trained today. This is next in your plan.</p>}
-              {up?.skipped && (
+              {data.routines.length > 1 && (
+                <div className="pick-row" role="radiogroup" aria-label="What are you training?">
+                  {data.routines.map(r => (
+                    <button key={r.id} role="radio" aria-checked={r.id === next.id} className={r.id === next.id ? 'on' : ''}
+                      onClick={() => setPickedId(r.id === planned?.id ? null : r.id)}>
+                      {r.name.replace(/ day$/i, '')}{r.id === planned?.id && <span className="pick-plan">Plan</span>}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {offPlan && planned && (
+                <p className="rest-note"><Shuffle size={15} strokeWidth={2.4} />Your plan says {planned.name}. Doing {next.name} today swaps the two, so {planned.name} comes later this week.</p>
+              )}
+              {!offPlan && up?.restToday && <p className="rest-note"><Moon size={15} strokeWidth={2.2} />Your plan has a rest day today. {next.name} is next, or train anyway if you feel fresh.</p>}
+              {!offPlan && up?.doneToday && <p className="rest-note"><Check size={15} strokeWidth={2.6} />You've trained today. This is next in your plan.</p>}
+              {!offPlan && up?.skipped && (
                 <p className="rest-note"><SkipForward size={15} strokeWidth={2.4} />Skipped {up.skipped.name}.
                   <button className="link-btn" onClick={() => { undoSkip(nav.owner); setSkipsVersion(v => v + 1) }}>Undo</button></p>
               )}
@@ -218,10 +237,15 @@ function TrainHome({ nav, data, goal, open, reload }: {
                 </div>
               )}
               <div className="cta">
-                <button className="btn btn-primary btn-big" onClick={() => begin(next)} disabled={!st.items.length}>
+                <button className="btn btn-primary btn-big" disabled={!st.items.length} onClick={() => {
+                  const resuming = nav.draft?.routine_id === next.id && !nav.draft.finished_at
+                  // Training Push when the plan says Legs: the two swap places this week, so Legs still comes.
+                  if (offPlan && !resuming && planned && up && up.index >= 0) addSwap(nav.owner, next.id, planned.id, up.index)
+                  begin(next)
+                }}>
                   <Play size={18} fill="currentColor" strokeWidth={0} /> {!st.items.length ? 'Add exercises first' : nav.draft?.routine_id === next.id && !nav.draft.finished_at ? `Resume ${next.name}` : 'Start workout'}
                 </button>
-                {up && up.week.length > 0 && (
+                {up && up.week.length > 0 && !offPlan && (
                   <button className="btn-text skip-btn" onClick={() => {
                     // A started (but unfinished) workout of this routine goes too, or it would keep coming back as "Resume".
                     if (nav.draft && nav.draft.routine_id === next.id && !nav.draft.finished_at && !nav.dropDraft(`skip ${next.name}`)) return
@@ -255,7 +279,7 @@ function TrainHome({ nav, data, goal, open, reload }: {
       <Section title="Routines" action={<button onClick={() => open({ kind: 'exercises' })}>Exercises</button>}>
         {data.routines.map(r => (
           <Row key={r.id} onClick={() => open({ kind: 'routine', id: r.id })} chevron title={r.name} sub={routineMeta(r)}
-            trail={next?.id === r.id ? <span className="text-accent" style={{ fontSize: 12, fontWeight: 600 }}>Up next</span> : undefined} />
+            trail={planned?.id === r.id ? <span className="text-accent" style={{ fontSize: 12, fontWeight: 600 }}>Up next</span> : undefined} />
         ))}
         <button type="button" className="group-row accent" onClick={() => begin(null)}><Plus size={20} strokeWidth={2} />Empty workout</button>
         {!data.schedule && data.routines.length > 0 && (
