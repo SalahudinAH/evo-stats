@@ -595,7 +595,7 @@ html.ios-short .rest-pill { bottom: 16px; }
 .plan-week span { text-align: center; font-size: 12px; font-weight: 600; padding: 9px 2px; border-radius: 10px; background: var(--surface-2); color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .plan-week span.pw-rest { background: none; color: var(--muted); font-weight: 500; border: 1px dashed #3a3a3c; }
 .plan-week span.next { background: var(--accent); color: #fff; }
-.rest-note { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font-size: 14px; color: var(--text-2); padding: 14px 16px 0; }
+.rest-note { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 4px; font-size: 14px; color: var(--text-2); padding: 14px 16px 0; }
 
 .serv-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .wk-stepper.serv { grid-template-columns: 48px 72px 48px; gap: 8px; }
@@ -672,9 +672,11 @@ html.ios-short .rest-pill { bottom: 16px; }
 .coach-send:disabled { opacity: 0.4; }
 .coach-pill { border: 0; background: none; font-family: inherit; cursor: pointer; color: var(--accent-text); }
 
-/* Pick what to train on the Up next card */
-.pick-row { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: -2px -2px 2px; padding: 2px; }
-.pick-row::-webkit-scrollbar { display: none; }
-.pick-row button { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border-radius: 17px; border: 0.5px solid var(--line); background: var(--surface-2); color: var(--text-2); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
-.pick-row button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
-.pick-plan { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.75; }
+/* Pick what to train on the Up next card: an iOS-style segmented control */
+.pick-row { display: flex; gap: 2px; margin: 14px 16px 0; padding: 2px; border-radius: 10px; background: var(--surface-2); }
+.pick-row button { flex: 1 1 0; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 32px; padding: 0 8px; border: 0; border-radius: 8px; background: none; color: var(--text-2); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pick-row button.on { background: var(--accent); color: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); }
+.pick-plan { flex: none; width: 6px; height: 6px; border-radius: 3px; background: var(--accent-text); }
+.pick-row button.on .pick-plan { background: #fff; }
+.pick-key { display: flex; align-items: center; gap: 6px; margin: 6px 16px 0; font-size: 12px; color: var(--muted); }
+.rest-note > svg { flex: none; margin-top: 2px; }

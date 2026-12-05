@@ -198,7 +198,7 @@ function TrainHome({ nav, data, goal, open, reload }: {
                   {data.routines.map(r => (
                     <button key={r.id} role="radio" aria-checked={r.id === next.id} className={r.id === next.id ? 'on' : ''}
                       onClick={() => setPickedId(r.id === planned?.id ? null : r.id)}>
-                      {r.name.replace(/ day$/i, '')}{r.id === planned?.id && <span className="pick-plan">Plan</span>}
+                      {r.name.replace(/ day$/i, '')}{r.id === planned?.id && <span className="pick-plan" aria-label="(planned)" />}
                     </button>
                   ))}
                 </div>
